@@ -1,66 +1,105 @@
-Prerequisites
+# React Native Notes — Android Build Guide
 
-Create an Expo account
-Install EAS CLI:
+This guide provides a clear, step-by-step process for building Android artifacts with Expo Application Services (EAS). It also covers optional keystore creation and converting an `.aab` into a universal `.apk` for distribution.
+
+## What You’ll Produce
+
+- **Preview builds** for testing
+- **Production builds** for release
+- (Optional) A **universal APK** generated from an `.aab`
+
+## Prerequisites
+
+- An Expo account: https://expo.dev
+- EAS CLI installed globally:
+
+```bash
 npm install -g eas-cli
+```
 
-🚀 Building APK using EAS Build
-Login to your Expo account
+## Build Android Artifacts with EAS
+
+1. **Authenticate with Expo**
+
+```bash
 eas login
+```
 
-Configure EAS build
+2. **Configure EAS for the project**
+
+```bash
 eas build:configure
+```
 
-Initiate Android build
+3. **Run an Android build**
+
+Preview build:
+
+```bash
 eas build -p android --profile preview
+```
 
-For production:
+Production build:
+
+```bash
 eas build -p android --profile production
+```
 
-(Optional) Prebuild if required
-If you’re using the bare workflow:
+### Optional: Prebuild for Bare Workflow Projects
+
+If the project uses the bare workflow, generate native projects first:
+
+```bash
 npx expo prebuild --skip-dependency-update react-native,react
+```
 
-🔐 Generating a Keystore
-To sign your app manually, generate a keystore:
-keytool -genkey -v -keystore my-release-key.keystore -alias my-key-alias -keyalg RSA -keysize 2048 -validity 10000
+## Generate a Keystore (Manual Signing)
 
-📌 Provide the following info:
+If you need to sign the app manually, create a release keystore:
 
-First and Last Name:    Sanjay Kumar
-Organizational Unit:    IT Department
-Organization Name:      Bytegrow Technologies
-City or Locality:       Jaipur
-State or Province:      Rajasthan
-Country Code:           IN
+```bash
+keytool -genkey -v \
+  -keystore my-release-key.keystore \
+  -alias my-key-alias \
+  -keyalg RSA \
+  -keysize 2048 \
+  -validity 10000
+```
 
-🧪 Convert .aab to .apk (Universal APK)
-Download the .aab file from Expo build, then run:
+> **Security note:** Do not commit keystores or passwords to version control.
 
+## Convert `.aab` to a Universal `.apk`
+
+1. Download the `.aab` file produced by EAS.
+2. Use `bundletool` to generate a universal APK:
+
+```bash
 java -jar bundletool-all-1.17.1.jar build-apks \
   --bundle=your-app.aab \
-  --output=rentalx.apks \
+  --output=your-app.apks \
   --mode=universal \
   --ks=my-release-key.keystore \
   --ks-key-alias=my-key-alias \
-  --ks-pass=pass:sanjay@123 \
-  --key-pass=pass:sanjay@123
+  --ks-pass=pass:YOUR_KEYSTORE_PASSWORD \
+  --key-pass=pass:YOUR_KEY_PASSWORD
+```
 
-📦 Extract the APK from the .apks:
-unzip rentalx.apks
-Your final APK will be located at:
-rentalx.apks/universal.apk
+3. Extract the APK:
 
-✅ Summary: Steps to Build APK
-Create Expo account
+```bash
+unzip your-app.apks
+```
 
-Install EAS CLI
+The universal APK will be located at:
 
-Login using eas login
+```
+your-app.apks/universal.apk
+```
 
-Run eas build:configure
+## Quick Summary
 
-Run eas build -p android --profile production
-
-Convert .aab to .apk using bundletool
-
+- Install EAS CLI
+- Log in to Expo
+- Run `eas build:configure`
+- Build with `eas build -p android --profile production`
+- (Optional) Convert `.aab` to `.apk` using `bundletool`
